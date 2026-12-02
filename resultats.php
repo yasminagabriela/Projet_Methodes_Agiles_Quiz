@@ -1,0 +1,193 @@
+<?php
+require_once __DIR__ . '/includes/auth.php';
+require_login();
+
+?>
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultats - Qivvi</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <?php include __DIR__ . '/includes/header.php'; ?>
+
+    <main class="dashboard-content">
+
+        <!-- Retour au quiz -->
+        <a class="resultats-retour"
+            href="quiz.php?id=<?= $quizId ?>">
+            ← Retour au quiz
+        </a>
+
+        <!-- Bannière -->
+        <div class="dashboard-banner resultats-banner">
+            <div>
+                <h1>Résultats</h1>
+                <p>Introduction à Scrum · 10 questions</p>
+            </div>
+
+            <button type="button" class="resultats-export">
+                Exporter en CSV
+            </button>
+        </div>
+
+        <!-- Statistiques générales -->
+        <div class="resultats-stats">
+
+            <div class="resultats-stat">
+                <h2>8</h2>
+                <p>Quiz remis</p>
+            </div>
+
+            <div class="resultats-stat">
+                <h2>73 %</h2>
+                <p>Moyenne de la classe</p>
+            </div>
+
+            <div class="resultats-stat">
+                <h2>10/10</h2>
+                <p>Meilleure note</p>
+            </div>
+
+            <div class="resultats-stat">
+                <h2>4/10</h2>
+                <p>Note la plus faible</p>
+            </div>
+
+        </div>
+
+        <!-- Répartition des notes -->
+        <section class="resultats-section">
+
+            <h2>Répartition des notes</h2>
+            <div class="distribution">
+                <div class="distribution-row">
+                    <span class="distribution-label">0 – 49 %</span>
+                    <div class="distribution-track">
+                        <div class="distribution-fill"
+                            style="width: 12.5%"></div>
+                    </div>
+                    <span class="distribution-nb">1</span>
+                </div>
+                <div class="distribution-row">
+                    <span class="distribution-label">50 – 69 %</span>
+                    <div class="distribution-track">
+                        <div class="distribution-fill"
+                            style="width: 25%"></div>
+                    </div>
+                    <span class="distribution-nb">2</span>
+                </div>
+                <div class="distribution-row">
+                    <span class="distribution-label">70 – 89 %</span>
+                    <div class="distribution-track">
+                        <div class="distribution-fill"
+                            style="width: 25%"></div>
+                    </div>
+                    <span class="distribution-nb">2</span>
+                </div>
+                <div class="distribution-row">
+                    <span class="distribution-label">90 – 100 %</span>
+                    <div class="distribution-track">
+                        <div class="distribution-fill"
+                            style="width: 37.5%"></div>
+                    </div>
+                    <span class="distribution-nb">3</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Résultats par étudiant -->
+        <section class="resultats-section">
+            <h2>Résultats par étudiant</h2>
+            <div class="resultats-outils">
+                <input type="text" placeholder="Rechercher un étudiant…">
+                <select>
+                    <option>Trier par nom</option>
+                    <option>Trier par note (haut → bas)</option>
+                    <option>Trier par note (bas → haut)</option>
+                    <option>Trier par date de remise</option>
+                </select>
+            </div>
+            <div class="resultats-table-wrap">
+                <table class="resultats-table">
+                    <thead>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Score</th>
+                            <th>Note</th>
+                            <th>Date de remise</th>
+                            <th>Durée</th>
+                            <th>Détail</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($etudiants as $etudiant): ?>
+                            <tr>
+                                <td>
+                                    <div class="etudiant-cell">
+                                        <span class="etudiant-avatar">
+                                            <?= $etudiant[1] ?>
+                                        </span>
+                                        <?= $etudiant[0] ?>
+                                    </div>
+                                </td>
+                                <td><?= $etudiant[2] ?></td>
+                                <td>
+                                    <span class="score-pill <?= $etudiant[4] ?>">
+                                        <?= $etudiant[3] ?>
+                                    </span>
+                                </td>
+                                <td><?= $etudiant[5] ?></td>
+                                <td><?= $etudiant[6] ?></td>
+                                <td>
+                                    <a href="#" class="lien-detail">Voir le détail</a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Résultats par question -->
+        <section class="resultats-section">
+            <h2>Résultats par question</h2>
+            <div class="question-stats">
+                <?php foreach ($questions as $index => $question): ?>
+                    <div class="question-stat">
+                        <div class="question-stat-top">
+                            <h3>
+                                Q<?= $index + 1 ?>.
+                                <?= $question[0] ?>
+                            </h3>
+                            <span class="question-stat-pct">
+                                <?= $question[1] ?> %
+                            </span>
+                        </div>
+
+                        <div class="question-stat-track">
+                            <div class="question-stat-fill <?= $question[2] ?>"
+                                style="width: <?= $question[1] ?>%">
+                            </div>
+                        </div>
+                        <p class="question-stat-note">
+                            <?= $question[3] ?>
+                        </p>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    </main>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>
