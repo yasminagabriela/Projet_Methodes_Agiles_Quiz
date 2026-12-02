@@ -76,27 +76,22 @@ $questions = [];
 
         <!-- Statistiques générales -->
         <div class="resultats-stats">
-
             <div class="resultats-stat">
-                <h2>8</h2>
+                <h2>—</h2>
                 <p>Quiz remis</p>
             </div>
-
             <div class="resultats-stat">
-                <h2>73 %</h2>
+                <h2>—</h2>
                 <p>Moyenne de la classe</p>
             </div>
-
             <div class="resultats-stat">
-                <h2>10/10</h2>
+                <h2>—</h2>
                 <p>Meilleure note</p>
             </div>
-
             <div class="resultats-stat">
-                <h2>4/10</h2>
+                <h2>—</h2>
                 <p>Note la plus faible</p>
             </div>
-
         </div>
 
         <!-- Répartition des notes -->
@@ -107,32 +102,28 @@ $questions = [];
                 <div class="distribution-row">
                     <span class="distribution-label">0 – 49 %</span>
                     <div class="distribution-track">
-                        <div class="distribution-fill"
-                            style="width: 12.5%"></div>
+                        <div class="distribution-fill" style="width: 0%"></div>                        
                     </div>
                     <span class="distribution-nb">1</span>
                 </div>
                 <div class="distribution-row">
                     <span class="distribution-label">50 – 69 %</span>
                     <div class="distribution-track">
-                        <div class="distribution-fill"
-                            style="width: 25%"></div>
+                        <div class="distribution-fill" style="width: 0%"></div>
                     </div>
                     <span class="distribution-nb">2</span>
                 </div>
                 <div class="distribution-row">
                     <span class="distribution-label">70 – 89 %</span>
                     <div class="distribution-track">
-                        <div class="distribution-fill"
-                            style="width: 25%"></div>
+                        <div class="distribution-fill" style="width: 0%"></div>
                     </div>
                     <span class="distribution-nb">2</span>
                 </div>
                 <div class="distribution-row">
                     <span class="distribution-label">90 – 100 %</span>
                     <div class="distribution-track">
-                        <div class="distribution-fill"
-                            style="width: 37.5%"></div>
+                        <div class="distribution-fill" style="width: 0%"></div>
                     </div>
                     <span class="distribution-nb">3</span>
                 </div>
