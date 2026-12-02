@@ -66,10 +66,6 @@ if ($estEnseignant) {
                 <h1>Résultats</h1>
                 <p>Introduction à Scrum · 10 questions</p>
             </div>
-
-            <button type="button" class="resultats-export">
-                Exporter en CSV
-            </button>
         </div>
 
         <!-- Statistiques générales -->
