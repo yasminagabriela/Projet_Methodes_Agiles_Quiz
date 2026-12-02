@@ -1,7 +1,42 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/db.php';
 require_login();
 
+$estEnseignant = ($_SESSION['role'] ?? '') === 'enseignant';
+$titreRole = $estEnseignant ? 'Professeur' : 'Étudiant(e)';
+
+if ($estEnseignant) {
+    $stmt = $pdo->prepare("SELECT id, titre, description, statut FROM quiz WHERE user_id = ? ORDER BY id DESC");
+    $stmt->execute([$_SESSION['user_id']]);
+} else {
+    // Les étudiants ne voient que les quiz publiés
+    $stmt = $pdo->query("
+    SELECT id, titre, description
+    FROM quiz
+    WHERE statut = 'publie'
+    ORDER BY id DESC
+");
+}
+$quizList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$nbBrouillons = 0;
+$nbPublies = 0;
+
+if ($estEnseignant) {
+    foreach ($quizList as $quiz) {
+        if ($quiz['statut'] === 'brouillon') {
+            $nbBrouillons++;
+        } elseif ($quiz['statut'] === 'publie') {
+            $nbPublies++;
+        }
+    }
+}
+
+$quizId = (int) ($_GET['id'] ?? 0);
+
+// Données à intégrer lors du développement des résultats
+$etudiants = [];
+$questions = [];
 ?>
 
 <!DOCTYPE html>
@@ -18,6 +53,11 @@ require_login();
 
     <?php include __DIR__ . '/includes/header.php'; ?>
 
+    <div class="dashboard-user">
+        <span class="current-user"><?= $titreRole; ?></span>
+        <button type="button" class="deconnecter" onclick="window.location.href='logout.php'">Se déconnecter</button>
+    </div>
+
     <main class="dashboard-content">
 
         <!-- Retour au quiz -->
@@ -32,35 +72,26 @@ require_login();
                 <h1>Résultats</h1>
                 <p>Introduction à Scrum · 10 questions</p>
             </div>
-
-            <button type="button" class="resultats-export">
-                Exporter en CSV
-            </button>
         </div>
 
         <!-- Statistiques générales -->
         <div class="resultats-stats">
-
             <div class="resultats-stat">
-                <h2>8</h2>
+                <h2>—</h2>
                 <p>Quiz remis</p>
             </div>
-
             <div class="resultats-stat">
-                <h2>73 %</h2>
+                <h2>—</h2>
                 <p>Moyenne de la classe</p>
             </div>
-
             <div class="resultats-stat">
-                <h2>10/10</h2>
+                <h2>—</h2>
                 <p>Meilleure note</p>
             </div>
-
             <div class="resultats-stat">
-                <h2>4/10</h2>
+                <h2>—</h2>
                 <p>Note la plus faible</p>
             </div>
-
         </div>
 
         <!-- Répartition des notes -->
@@ -71,32 +102,28 @@ require_login();
                 <div class="distribution-row">
                     <span class="distribution-label">0 – 49 %</span>
                     <div class="distribution-track">
-                        <div class="distribution-fill"
-                            style="width: 12.5%"></div>
+                        <div class="distribution-fill" style="width: 0%"></div>                        
                     </div>
                     <span class="distribution-nb">1</span>
                 </div>
                 <div class="distribution-row">
                     <span class="distribution-label">50 – 69 %</span>
                     <div class="distribution-track">
-                        <div class="distribution-fill"
-                            style="width: 25%"></div>
+                        <div class="distribution-fill" style="width: 0%"></div>
                     </div>
                     <span class="distribution-nb">2</span>
                 </div>
                 <div class="distribution-row">
                     <span class="distribution-label">70 – 89 %</span>
                     <div class="distribution-track">
-                        <div class="distribution-fill"
-                            style="width: 25%"></div>
+                        <div class="distribution-fill" style="width: 0%"></div>
                     </div>
                     <span class="distribution-nb">2</span>
                 </div>
                 <div class="distribution-row">
                     <span class="distribution-label">90 – 100 %</span>
                     <div class="distribution-track">
-                        <div class="distribution-fill"
-                            style="width: 37.5%"></div>
+                        <div class="distribution-fill" style="width: 0%"></div>
                     </div>
                     <span class="distribution-nb">3</span>
                 </div>
@@ -128,6 +155,11 @@ require_login();
                         </tr>
                     </thead>
                     <tbody>
+                        <?php if (empty($etudiants)): ?>
+                            <tr>
+                                <td colspan="6">Aucun résultat disponible pour le moment.</td>
+                            </tr>
+                        <?php endif; ?>
                         <?php foreach ($etudiants as $etudiant): ?>
                             <tr>
                                 <td>
@@ -160,6 +192,9 @@ require_login();
         <section class="resultats-section">
             <h2>Résultats par question</h2>
             <div class="question-stats">
+                <?php if (empty($questions)): ?>
+                    <p>Aucune statistique disponible pour le moment.</p>
+                <?php endif; ?>
                 <?php foreach ($questions as $index => $question): ?>
                     <div class="question-stat">
                         <div class="question-stat-top">
