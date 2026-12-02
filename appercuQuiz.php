@@ -75,7 +75,10 @@ $nbQuestions = count($questions);
         <div class="quiz-tabs">
             <button type="button" onclick="window.location.href='quiz.php?id=<?= $quizId ?>'">Questions</button>
             <button type="button" class="active" id="tab-questions">Aperçu</button>
-            <button type="button" id="tab-results">Résultats</button>
+            <button type="button"
+                onclick="window.location.href='resultats.php?id=<?= $quizId ?>'">
+                Résultats
+            </button>
         </div>
         
         <!-- Section Résultats -->
