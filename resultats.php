@@ -31,6 +31,12 @@ if ($estEnseignant) {
         }
     }
 }
+
+$quizId = (int) ($_GET['id'] ?? 0);
+
+// Données à intégrer lors du développement des résultats
+$etudiants = [];
+$questions = [];
 ?>
 
 <!DOCTYPE html>
