@@ -155,6 +155,11 @@ $questions = [];
                         </tr>
                     </thead>
                     <tbody>
+                        <?php if (empty($etudiants)): ?>
+                            <tr>
+                                <td colspan="6">Aucun résultat disponible pour le moment.</td>
+                            </tr>
+                        <?php endif; ?>
                         <?php foreach ($etudiants as $etudiant): ?>
                             <tr>
                                 <td>
@@ -187,6 +192,9 @@ $questions = [];
         <section class="resultats-section">
             <h2>Résultats par question</h2>
             <div class="question-stats">
+                <?php if (empty($questions)): ?>
+                    <p>Aucune statistique disponible pour le moment.</p>
+                <?php endif; ?>
                 <?php foreach ($questions as $index => $question): ?>
                     <div class="question-stat">
                         <div class="question-stat-top">
