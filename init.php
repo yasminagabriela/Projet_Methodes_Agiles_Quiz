@@ -69,3 +69,18 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS reponses (
     FOREIGN KEY (question_id) REFERENCES questions(id)
     ON DELETE CASCADE
 )");
+
+// Créer la table 'tentatives' (une ligne chaque fois qu'un étudiant remet un quiz)
+$pdo->exec("CREATE TABLE IF NOT EXISTS tentatives (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    quiz_id INT NOT NULL,
+    score INT NOT NULL,
+    total INT NOT NULL,
+    pourcentage INT NOT NULL,
+    date_remise DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+    FOREIGN KEY (quiz_id) REFERENCES quiz(id)
+    ON DELETE CASCADE
+)");
