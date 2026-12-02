@@ -190,7 +190,10 @@ $nbQuestions = count($questions);
             <?php if ($quizId > 0): ?>
                 <button type="button" onclick="window.location.href='appercuQuiz.php?id=<?= $quizId ?>'">Aperçu</button>
             <?php endif; ?>
-            <button type="button" id="tab-results">Résultats</button>
+            <button type="button"
+                onclick="window.location.href='resultats.php?id=<?= $quizId ?>'">
+                Résultats
+            </button>
         </div>
 
         <!-- Section Résultats -->
