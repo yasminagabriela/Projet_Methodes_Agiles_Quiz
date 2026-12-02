@@ -1,7 +1,36 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/db.php';
 require_login();
 
+$estEnseignant = ($_SESSION['role'] ?? '') === 'enseignant';
+$titreRole = $estEnseignant ? 'Professeur' : 'Étudiant(e)';
+
+if ($estEnseignant) {
+    $stmt = $pdo->prepare("SELECT id, titre, description, statut FROM quiz WHERE user_id = ? ORDER BY id DESC");
+    $stmt->execute([$_SESSION['user_id']]);
+} else {
+    // Les étudiants ne voient que les quiz publiés
+    $stmt = $pdo->query("
+    SELECT id, titre, description
+    FROM quiz
+    WHERE statut = 'publie'
+    ORDER BY id DESC
+");
+}
+$quizList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$nbBrouillons = 0;
+$nbPublies = 0;
+
+if ($estEnseignant) {
+    foreach ($quizList as $quiz) {
+        if ($quiz['statut'] === 'brouillon') {
+            $nbBrouillons++;
+        } elseif ($quiz['statut'] === 'publie') {
+            $nbPublies++;
+        }
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -17,6 +46,11 @@ require_login();
 <body>
 
     <?php include __DIR__ . '/includes/header.php'; ?>
+
+    <div class="dashboard-user">
+        <span class="current-user"><?= $titreRole; ?></span>
+        <button type="button" class="deconnecter" onclick="window.location.href='logout.php'">Se déconnecter</button>
+    </div>
 
     <main class="dashboard-content">
 
