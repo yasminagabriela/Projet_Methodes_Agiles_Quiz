@@ -79,8 +79,26 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS tentatives (
     total INT NOT NULL,
     pourcentage INT NOT NULL,
     date_remise DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY une_tentative (user_id, quiz_id),
     FOREIGN KEY (user_id) REFERENCES users(id)
     ON DELETE CASCADE,
     FOREIGN KEY (quiz_id) REFERENCES quiz(id)
     ON DELETE CASCADE
 )");
+
+// Une seule tentative par étudiant et par quiz : ajouter la contrainte
+// si la table existait déjà sans elle
+$indexExiste = $pdo->query("SHOW INDEX FROM tentatives WHERE Key_name = 'une_tentative'")->fetch();
+
+if (!$indexExiste) {
+    // Garder seulement la première tentative de chaque étudiant pour chaque quiz
+    $pdo->exec("
+        DELETE t1 FROM tentatives t1
+        JOIN tentatives t2
+            ON t1.user_id = t2.user_id
+            AND t1.quiz_id = t2.quiz_id
+            AND t1.id > t2.id
+    ");
+
+    $pdo->exec("ALTER TABLE tentatives ADD UNIQUE KEY une_tentative (user_id, quiz_id)");
+}

@@ -10,13 +10,15 @@ if ($estEnseignant) {
     $stmt = $pdo->prepare("SELECT id, titre, description, statut FROM quiz WHERE user_id = ? ORDER BY id DESC");
     $stmt->execute([$_SESSION['user_id']]);
 } else {
-    // Les étudiants ne voient que les quiz publiés
-    $stmt = $pdo->query("
-    SELECT id, titre, description
-    FROM quiz
-    WHERE statut = 'publie'
-    ORDER BY id DESC
+    // Les étudiants ne voient que les quiz publiés (avec leur tentative s'il y en a une)
+    $stmt = $pdo->prepare("
+    SELECT q.id, q.titre, q.description, t.pourcentage
+    FROM quiz q
+    LEFT JOIN tentatives t ON t.quiz_id = q.id AND t.user_id = ?
+    WHERE q.statut = 'publie'
+    ORDER BY q.id DESC
 ");
+    $stmt->execute([$_SESSION['user_id']]);
 }
 $quizList = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $nbBrouillons = 0;
@@ -122,7 +124,11 @@ if ($estEnseignant) {
             <?php else: ?>
                 <div class="quiz-list">
                     <?php foreach ($quizList as $q): ?>
-                        <a class="quiz-card" href="passerQuiz.php?id=<?= (int) $q['id'] ?>">
+                        <?php $dejaRemis = $q['pourcentage'] !== null; ?>
+                        <a class="quiz-card" href="<?= $dejaRemis ? 'confirmationQuiz.php' : 'passerQuiz.php' ?>?id=<?= (int) $q['id'] ?>">
+                            <?php if ($dejaRemis): ?>
+                                <span class="quiz-statut publie">Remis · <?= (int) $q['pourcentage'] ?> %</span>
+                            <?php endif; ?>
                             <h3><?= htmlspecialchars($q['titre']) ?></h3>
                             <p><?= htmlspecialchars($q['description'] ?? '') ?></p>
                         </a>

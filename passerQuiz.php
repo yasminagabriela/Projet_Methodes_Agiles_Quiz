@@ -32,6 +32,15 @@ if (!$quiz) {
     exit;
 }
 
+// Une seule tentative : si l'étudiant a déjà remis ce quiz, afficher son résultat
+$stmt = $pdo->prepare("SELECT id FROM tentatives WHERE user_id = ? AND quiz_id = ?");
+$stmt->execute([$_SESSION['user_id'], $quizId]);
+
+if ($stmt->fetch()) {
+    header('Location: confirmationQuiz.php?id=' . $quizId);
+    exit;
+}
+
 // Le formulaire a été envoyé
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -111,15 +120,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ? round(($score / $total) * 100)
         : 0;
 
-    // Enregistrer la tentative dans la base de données
+    // Enregistrer la tentative dans la base de données (une seule par étudiant)
     $stmt = $pdo->prepare(
         "INSERT INTO tentatives (user_id, quiz_id, score, total, pourcentage)
         VALUES (?, ?, ?, ?, ?)"
-        );
-    $stmt->execute([$_SESSION['user_id'], $quizId, $score, $total, $pourcentage]);
+    );
+
+    try {
+        $stmt->execute([$_SESSION['user_id'], $quizId, $score, $total, $pourcentage]);
+    } catch (PDOException $e) {
+        // 23000 = doublon : le quiz a déjà été remis (ex. double envoi du formulaire)
+        if ($e->getCode() === '23000') {
+            header('Location: confirmationQuiz.php?id=' . $quizId);
+            exit;
+        }
+        throw $e;
+    }
 
     // Conserver les résultats pour la page de confirmation
     $_SESSION['quiz_resultats'] = [
+        'quizId' => $quizId,
         'quizTitre' => $quizTitre,
         'score' => $score,
         'total' => $total,
@@ -127,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'correction' => $correction
     ];
 
-    header('Location: confirmationQuiz.php');
+    header('Location: confirmationQuiz.php?id=' . $quizId);
     exit;
 }
 
@@ -185,7 +205,7 @@ $nbQuestions = count($questions);
 
             <div class="quiz-public-info">
                 <span><?= $nbQuestions ?> question<?= $nbQuestions > 1 ? 's' : '' ?></span>
-                <!-- <span>1 seule tentative</span> -->
+                <span>1 seule tentative</span>
             </div>
         </section>
 
