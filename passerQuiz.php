@@ -111,6 +111,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ? round(($score / $total) * 100)
         : 0;
 
+    // Enregistrer la tentative dans la base de données
+    $stmt = $pdo->prepare(
+        "INSERT INTO tentatives (user_id, quiz_id, score, total, pourcentage)
+        VALUES (?, ?, ?, ?, ?)"
+        );
+    $stmt->execute([$_SESSION['user_id'], $quizId, $score, $total, $pourcentage]);
+
     // Conserver les résultats pour la page de confirmation
     $_SESSION['quiz_resultats'] = [
         'quizTitre' => $quizTitre,

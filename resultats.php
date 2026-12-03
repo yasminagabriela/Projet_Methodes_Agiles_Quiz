@@ -3,39 +3,76 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/db.php';
 require_login();
 
-$estEnseignant = ($_SESSION['role'] ?? '') === 'enseignant';
-$titreRole = $estEnseignant ? 'Professeur' : 'Étudiant(e)';
-
-if ($estEnseignant) {
-    $stmt = $pdo->prepare("SELECT id, titre, description, statut FROM quiz WHERE user_id = ? ORDER BY id DESC");
-    $stmt->execute([$_SESSION['user_id']]);
-} else {
-    // Les étudiants ne voient que les quiz publiés
-    $stmt = $pdo->query("
-    SELECT id, titre, description
-    FROM quiz
-    WHERE statut = 'publie'
-    ORDER BY id DESC
-");
+// Seul un enseignant peut voir les résultats
+if (($_SESSION['role'] ?? '') !== 'enseignant') {
+    header('Location: index.php');
+    exit;
 }
-$quizList = $stmt->fetchAll(PDO::FETCH_ASSOC);
-$nbBrouillons = 0;
-$nbPublies = 0;
-
-if ($estEnseignant) {
-    foreach ($quizList as $quiz) {
-        if ($quiz['statut'] === 'brouillon') {
-            $nbBrouillons++;
-        } elseif ($quiz['statut'] === 'publie') {
-            $nbPublies++;
-        }
-    }
-}
+$titreRole = 'Professeur';
 
 $quizId = (int) ($_GET['id'] ?? 0);
 
-// Données à intégrer lors du développement des résultats
-$etudiants = [];
+// Le quiz doit exister ET appartenir à l'enseignant connecté
+$stmt = $pdo->prepare('SELECT id, titre FROM quiz WHERE id = ? AND user_id = ?');
+$stmt->execute([$quizId, $_SESSION['user_id']]);
+$quiz = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$quiz) {
+    header('Location: index.php');
+    exit;
+}
+
+// Nombre de questions du quiz
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM questions WHERE quiz_id = ?');
+$stmt->execute([$quizId]);
+$nbQuestions = (int) $stmt->fetchColumn();
+
+// Dernière tentative de chaque étudiant pour ce quiz
+$stmt = $pdo->prepare("
+    SELECT u.username, t.score, t.total, t.pourcentage, t.date_remise
+    FROM tentatives t
+    JOIN users u ON u.id = t.user_id
+    WHERE t.id IN (
+        SELECT MAX(id) FROM tentatives WHERE quiz_id = ? GROUP BY user_id
+    )
+    ORDER BY t.pourcentage DESC, u.username
+");
+$stmt->execute([$quizId]);
+$tentatives = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Statistiques générales (sur tous les étudiants)
+$nbRemis = count($tentatives);
+$notes = array_map('intval', array_column($tentatives, 'pourcentage'));
+$moyenne = $nbRemis > 0 ? round(array_sum($notes) / $nbRemis) . ' %' : '—';
+$meilleure = $nbRemis > 0 ? max($notes) . ' %' : '—';
+$plusFaible = $nbRemis > 0 ? min($notes) . ' %' : '—';
+
+// Répartition des notes
+$tranches = [
+    '0 – 49 %'   => [0, 49],
+    '50 – 69 %'  => [50, 69],
+    '70 – 89 %'  => [70, 89],
+    '90 – 100 %' => [90, 100],
+];
+$repartition = [];
+foreach ($tranches as $label => [$min, $max]) {
+    $nb = count(array_filter($notes, fn($n) => $n >= $min && $n <= $max));
+    $repartition[] = [
+        'label' => $label,
+        'nb'    => $nb,
+        'pct'   => $nbRemis > 0 ? round($nb / $nbRemis * 100) : 0,
+    ];
+}
+
+// Étudiants ayant réussi le quiz (note >= 60 %)
+$noteReussite = 60;
+$etudiants = array_values(array_filter(
+    $tentatives,
+    fn($t) => (int) $t['pourcentage'] >= $noteReussite
+));
+
+// Statistiques par question : pas encore disponibles
+// (il faudrait enregistrer les réponses de chaque tentative)
 $questions = [];
 ?>
 
@@ -70,26 +107,26 @@ $questions = [];
         <div class="dashboard-banner resultats-banner">
             <div>
                 <h1>Résultats</h1>
-                <p>Introduction à Scrum · 10 questions</p>
+                <p><?= htmlspecialchars($quiz['titre']) ?> · <?= $nbQuestions ?> question<?= $nbQuestions > 1 ? 's' : '' ?></p>
             </div>
         </div>
 
         <!-- Statistiques générales -->
         <div class="resultats-stats">
             <div class="resultats-stat">
-                <h2>—</h2>
+                <h2><?= $nbRemis ?></h2>
                 <p>Quiz remis</p>
             </div>
             <div class="resultats-stat">
-                <h2>—</h2>
+                <h2><?= $moyenne ?></h2>
                 <p>Moyenne de la classe</p>
             </div>
             <div class="resultats-stat">
-                <h2>—</h2>
+                <h2><?= $meilleure ?></h2>
                 <p>Meilleure note</p>
             </div>
             <div class="resultats-stat">
-                <h2>—</h2>
+                <h2><?= $plusFaible ?></h2>
                 <p>Note la plus faible</p>
             </div>
         </div>
@@ -99,40 +136,21 @@ $questions = [];
 
             <h2>Répartition des notes</h2>
             <div class="distribution">
-                <div class="distribution-row">
-                    <span class="distribution-label">0 – 49 %</span>
-                    <div class="distribution-track">
-                        <div class="distribution-fill" style="width: 0%"></div>                        
+                <?php foreach ($repartition as $tranche): ?>
+                    <div class="distribution-row">
+                        <span class="distribution-label"><?= $tranche['label'] ?></span>
+                        <div class="distribution-track">
+                            <div class="distribution-fill" style="width: <?= $tranche['pct'] ?>%"></div>
+                        </div>
+                        <span class="distribution-nb"><?= $tranche['nb'] ?></span>
                     </div>
-                    <span class="distribution-nb">1</span>
-                </div>
-                <div class="distribution-row">
-                    <span class="distribution-label">50 – 69 %</span>
-                    <div class="distribution-track">
-                        <div class="distribution-fill" style="width: 0%"></div>
-                    </div>
-                    <span class="distribution-nb">2</span>
-                </div>
-                <div class="distribution-row">
-                    <span class="distribution-label">70 – 89 %</span>
-                    <div class="distribution-track">
-                        <div class="distribution-fill" style="width: 0%"></div>
-                    </div>
-                    <span class="distribution-nb">2</span>
-                </div>
-                <div class="distribution-row">
-                    <span class="distribution-label">90 – 100 %</span>
-                    <div class="distribution-track">
-                        <div class="distribution-fill" style="width: 0%"></div>
-                    </div>
-                    <span class="distribution-nb">3</span>
-                </div>
+                <?php endforeach; ?>
             </div>
         </section>
 
         <!-- Résultats par étudiant -->
         <section class="resultats-section">
-            <h2>Résultats par étudiant</h2>
+            <h2>Étudiants ayant réussi (note ≥ <?= $noteReussite ?> %)</h2>
             <div class="resultats-outils">
                 <input type="text" placeholder="Rechercher un étudiant…">
                 <select>
@@ -150,34 +168,33 @@ $questions = [];
                             <th>Score</th>
                             <th>Note</th>
                             <th>Date de remise</th>
-                            <th>Durée</th>
                             <th>Détail</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($etudiants)): ?>
                             <tr>
-                                <td colspan="6">Aucun résultat disponible pour le moment.</td>
+                                <td colspan="5">Aucun étudiant n'a encore réussi ce quiz.</td>
                             </tr>
                         <?php endif; ?>
                         <?php foreach ($etudiants as $etudiant): ?>
+                            <?php $note = (int) $etudiant['pourcentage']; ?>
                             <tr>
                                 <td>
                                     <div class="etudiant-cell">
                                         <span class="etudiant-avatar">
-                                            <?= $etudiant[1] ?>
+                                            <?= htmlspecialchars(mb_strtoupper(mb_substr($etudiant['username'], 0, 1))) ?>
                                         </span>
-                                        <?= $etudiant[0] ?>
+                                        <?= htmlspecialchars($etudiant['username']) ?>
                                     </div>
                                 </td>
-                                <td><?= $etudiant[2] ?></td>
+                                <td><?= (int) $etudiant['score'] ?> / <?= (int) $etudiant['total'] ?></td>
                                 <td>
-                                    <span class="score-pill <?= $etudiant[4] ?>">
-                                        <?= $etudiant[3] ?>
+                                    <span class="score-pill <?= $note >= 80 ? 'bon' : 'moyen' ?>">
+                                        <?= $note ?> %
                                     </span>
                                 </td>
-                                <td><?= $etudiant[5] ?></td>
-                                <td><?= $etudiant[6] ?></td>
+                                <td><?= date('d/m/Y H:i', strtotime($etudiant['date_remise'])) ?></td>
                                 <td>
                                     <a href="#" class="lien-detail">Voir le détail</a>
                                 </td>
