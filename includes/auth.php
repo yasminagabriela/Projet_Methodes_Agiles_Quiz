@@ -12,6 +12,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Vérifie les identifiants ; ouvre la session et retourne true s'ils sont bons
 function attempt_login(PDO $pdo, string $username, string $password, string $role): bool
 {
     $stmt = $pdo->prepare('SELECT id, username, password, role FROM users WHERE username = ? AND role = ?');
@@ -22,6 +23,7 @@ function attempt_login(PDO $pdo, string $username, string $password, string $rol
         return false;
     }
 
+    // Compare le mot de passe saisi au hachage enregistré
     $ok = password_verify($password, $user['password']);
 
     if ($ok) {
@@ -33,19 +35,22 @@ function attempt_login(PDO $pdo, string $username, string $password, string $rol
     return $ok;
 }
 
+// Indique si un utilisateur est connecté
 function is_logged_in(): bool
 {
     return !empty($_SESSION['user_id']);
 }
 
+// À appeler en haut des pages protégées : sinon, retour à la connexion
 function require_login(): void
 {
     if (!is_logged_in()) {
-        header('Location: login.php');
+        header('Location: ' . (defined('RACINE') ? RACINE : '') . 'login.php');
         exit;
     }
 }
 
+// Vide la session et supprime son cookie
 function logout(): void
 {
     $_SESSION = [];

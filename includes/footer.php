@@ -1,23 +1,24 @@
+<?php // Pied de page commun à toutes les pages ?>
 <footer class="footer">
     <div class="footer-container">
 
         <div class="footer-brand">
-            <img src="images/qivvi-logo.png" alt="Qivvi">
+            <img src="<?= RACINE ?>assets/images/qivvi-logo.png" alt="Qivvi">
         </div>
         <div class="footer-column">
             <h4>Qivvi</h4>
-            <a href="apropos.php">À propos</a>
-            <a href="connexion.php">Connexion</a>
+            <a href="<?= RACINE ?>pages/apropos.php">À propos</a>
+            <a href="<?= RACINE ?>login.php">Connexion</a>
         </div>
         <div class="footer-column">
             <h4>Plateforme</h4>
-            <a href="connexion.php">Étudiants</a>
-            <a href="connexion.php">Enseignants</a>
+            <a href="<?= RACINE ?>login.php">Étudiants</a>
+            <a href="<?= RACINE ?>login.php">Enseignants</a>
         </div>
         <div class="footer-column">
             <h4>Informations</h4>
-            <a href="error.php">Confidentialité</a>
-            <a href="error.php">Conditions d'utilisation</a>
+            <a href="<?= RACINE ?>pages/error.php">Confidentialité</a>
+            <a href="<?= RACINE ?>pages/error.php">Conditions d'utilisation</a>
         </div>
         <div class="footer-column">
             <h4>Développé par</h4>

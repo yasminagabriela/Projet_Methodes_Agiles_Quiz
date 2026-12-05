@@ -1,0 +1,175 @@
+/* ==========================================================
+   PALETTE DE COULEURS
+   Mode clair par défaut, mode sombre redéfini plus bas.
+   ========================================================== */
+
+:root {
+    /* Fonds */
+    --bg: #ffffff;
+    --surface: #f6ecf0;
+    --surface-hover: #f2e3e9;
+    --surface-muted: #ede4e6;
+    --surface-muted-hover: #e1ced7;
+    --field-bg: #ffffff;
+    --pill-bg: #ffffffb8;
+    --pill-hover: #ffffff;
+
+    /* Textes */
+    --text: #191919;
+    --text-strong: #342d31;
+    --text-muted: #766d72;
+    --text-soft: #b3a6ad;
+
+    /* Bordures */
+    --border: #eadde2;
+    --input-border: #eadde2;
+    --focus: #c9a0b3;
+
+    /* Boutons et accents */
+    --accent: #b5879d;
+    --accent-hover: #a37789;
+    --accent-soft: #c8a8b5;
+    --on-accent: #ffffff;
+
+    /* Erreurs */
+    --danger: #b3261e;
+
+    /* Cartes de statistiques */
+    --stat-created: #f5e7dc;
+    --stat-published: #e3eaf6;
+    --stat-drafts: #f2e3e9;
+    --stat-submitted: #f9f5de;
+
+    /* Images */
+    --banner-img: url("../images/light-banner.png");
+}
+
+
+/* ==========================================================
+   MODE SOMBRE
+   ========================================================== */
+
+body.dark-mode {
+    --bg: #171214;
+    --surface: #33262c;
+    --surface-hover: #3a2830;
+    --surface-muted: #2d2227;
+    --surface-muted-hover: #3a2830;
+    --field-bg: #221a1e;
+    --pill-bg: #221a1e;
+    --pill-hover: #171214;
+
+    --text: #ffffff;
+    --text-strong: #f4ecef;
+    --text-muted: #b3a6ad;
+    --text-soft: #b3a6ad;
+
+    --border: #3a2d33;
+    --input-border: #444444;
+    --focus: #b5879d;
+
+    --accent-hover: #c493a5;
+    --on-accent: #1a1014;
+
+    --stat-created: #3a2c28;
+    --stat-published: #25303f;
+    --stat-drafts: #3a2830;
+    --stat-submitted: #38331f;
+
+    --banner-img: url("../images/dark-banner.png");
+}
+
+
+/* ==========================================================
+   STYLES GÉNÉRAUX
+   ========================================================== */
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    transition: 0.3s;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+label {
+    font-size: 15px;
+    color: var(--text-strong);
+}
+
+input {
+    padding: 15px;
+    background-color: var(--field-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 30px;
+    height: 20px;
+    color: var(--text-strong);
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border: 1px solid var(--focus);
+}
+
+input::placeholder {
+    color: var(--text-soft);
+}
+
+select {
+    padding: 15px;
+    background-color: var(--field-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    color: var(--text-strong);
+    margin-bottom: 15px;
+}
+
+
+/* ==========================================================
+   LOGO ET BOUTON DE THÈME
+   ========================================================== */
+
+.logo img {
+    width: 110px;
+    height: auto;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+.theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    padding: 5px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.theme-toggle:hover {
+    background-color: var(--surface-muted);
+}
+
+.theme-toggle img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    filter: brightness(0) saturate(100%) invert(65%) sepia(12%) saturate(600%) hue-rotate(290deg);
+}
+
+
