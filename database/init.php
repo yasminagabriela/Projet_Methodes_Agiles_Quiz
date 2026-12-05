@@ -34,18 +34,6 @@ if (!$pdo->query("SELECT id FROM users WHERE username = 'Farid'")->fetch()) {
     $stmt->execute(['Farid', $motDePasse]);
 }
 
-// Créer le compte étudiant Test
-if (!$pdo->query("SELECT id FROM users WHERE username = 'Test'")->fetch()) {
-    $motDePasse = password_hash('Test', PASSWORD_DEFAULT);
-
-    $stmt = $pdo->prepare("
-        INSERT INTO users (username, password, role)
-        VALUES (?, ?, 'etudiant')
-    ");
-
-    $stmt->execute(['Test', $motDePasse]);
-}
-
 // Créer la table 'quiz'
 $pdo->exec("CREATE TABLE IF NOT EXISTS quiz (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -92,19 +80,16 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS tentatives (
     ON DELETE CASCADE
 )");
 
-// Une seule tentative par étudiant et par quiz : ajouter la contrainte
-// si la table existait déjà sans elle
-$indexExiste = $pdo->query("SHOW INDEX FROM tentatives WHERE Key_name = 'une_tentative'")->fetch();
-
-if (!$indexExiste) {
-    // Garder seulement la première tentative de chaque étudiant pour chaque quiz
-    $pdo->exec("
-        DELETE t1 FROM tentatives t1
-        JOIN tentatives t2
-            ON t1.user_id = t2.user_id
-            AND t1.quiz_id = t2.quiz_id
-            AND t1.id > t2.id
-    ");
-
-    $pdo->exec("ALTER TABLE tentatives ADD UNIQUE KEY une_tentative (user_id, quiz_id)");
-}
+// Créer la table 'details_tentatives' (une ligne par question d'une tentative)
+// On copie le texte : le détail reste lisible même si le quiz est modifié ensuite
+$pdo->exec("CREATE TABLE IF NOT EXISTS details_tentatives (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tentative_id INT NOT NULL,
+    numero INT NOT NULL,
+    enonce TEXT NOT NULL,
+    reponses_choisies TEXT NOT NULL,
+    bonnes_reponses TEXT NOT NULL,
+    est_correcte BOOL NOT NULL,
+    FOREIGN KEY (tentative_id) REFERENCES tentatives(id)
+    ON DELETE CASCADE
+)");

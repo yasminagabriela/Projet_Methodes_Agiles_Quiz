@@ -1,8 +1,4 @@
 <?php
-// Données pour la démonstration du Sprint 4 : 2 quiz et 4 comptes étudiants.
-// ATTENTION : ce script SUPPRIME tous les quiz, les résultats et les comptes étudiants.
-// Exécuter database/init.php au moins une fois avant celui-ci.
-
 // Sécurité : ce script s'exécute seulement depuis l'ordinateur qui héberge le projet
 if (PHP_SAPI !== 'cli' && !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
     http_response_code(403);
