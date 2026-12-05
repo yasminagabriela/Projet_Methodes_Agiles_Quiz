@@ -46,13 +46,23 @@ if (
         exit;
     }
 
+    $pdo->beginTransaction();
+
+    // Seulement un brouillon peut passer à « publié »
     $stmt = $pdo->prepare("
         UPDATE quiz
         SET statut = 'publie'
-        WHERE id = ? AND user_id = ?
+        WHERE id = ? AND user_id = ? AND statut = 'brouillon'
     ");
-
     $stmt->execute([$quizId, $_SESSION['user_id']]);
+
+    // Republication après une modification : les anciennes tentatives sont
+    // effacées pour que les étudiants puissent reprendre le quiz
+    if ($stmt->rowCount() === 1) {
+        $pdo->prepare('DELETE FROM tentatives WHERE quiz_id = ?')->execute([$quizId]);
+    }
+
+    $pdo->commit();
 
     header('Location: quiz.php?id=' . $quizId);
     exit;

@@ -68,14 +68,52 @@ foreach ($tranches as $label => [$min, $max]) {
 
 // Étudiants ayant réussi le quiz (note >= 60 %)
 $noteReussite = 60;
-$etudiants = array_values(array_filter(
-    $tentatives,
-    fn($t) => (int) $t['pourcentage'] >= $noteReussite
-));
+$reussis = array_filter($tentatives, fn($t) => (int) $t['pourcentage'] >= $noteReussite);
 
-// Statistiques par question : pas encore disponibles
-// (il faudrait enregistrer les réponses de chaque tentative)
+// Tous les étudiants, qu'ils aient remis le quiz ou non
+// (LEFT JOIN : les colonnes de la tentative sont vides s'il n'y a pas de remise)
+$stmt = $pdo->prepare("
+    SELECT u.username, t.id AS tentative_id, t.score, t.total, t.pourcentage, t.date_remise
+    FROM users u
+    LEFT JOIN tentatives t ON t.user_id = u.id AND t.quiz_id = ?
+    WHERE u.role = 'etudiant'
+    ORDER BY u.username
+");
+$stmt->execute([$quizId]);
+$listeEtudiants = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Détail des réponses de toutes les tentatives de ce quiz
+$stmt = $pdo->prepare("
+    SELECT d.tentative_id, d.numero, d.enonce, d.reponses_choisies, d.bonnes_reponses, d.est_correcte
+    FROM details_tentatives d
+    JOIN tentatives t ON t.id = d.tentative_id
+    WHERE t.quiz_id = ?
+    ORDER BY d.numero
+");
+$stmt->execute([$quizId]);
+
+$details = [];       // détail de chaque tentative
+$parQuestion = [];   // compteurs de chaque question
+foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $d) {
+    $details[$d['tentative_id']][] = $d;
+
+    $cle = $d['numero'] . '|' . $d['enonce'];
+    $parQuestion[$cle] ??= ['numero' => $d['numero'], 'enonce' => $d['enonce'], 'reussies' => 0, 'total' => 0];
+    $parQuestion[$cle]['total']++;
+    $parQuestion[$cle]['reussies'] += (int) $d['est_correcte'];
+}
+
+// Statistiques par question : [énoncé, pourcentage, couleur, phrase]
 $questions = [];
+foreach ($parQuestion as $q) {
+    $pct = (int) round($q['reussies'] / $q['total'] * 100);
+    $questions[] = [
+        htmlspecialchars($q['enonce']),
+        $pct,
+        $pct >= 80 ? 'bon' : ($pct >= 60 ? 'moyen' : 'faible'),
+        $q['reussies'] . ' bonne(s) réponse(s) sur ' . $q['total'],
+    ];
+}
 ?>
 
 <!DOCTYPE html>
@@ -152,21 +190,13 @@ $questions = [];
 
         <!-- Résultats par étudiant -->
         <section class="resultats-section">
-            <h2>Étudiants ayant réussi (note ≥ <?= $noteReussite ?> %)</h2>
-            <div class="resultats-outils">
-                <input type="text" placeholder="Rechercher un étudiant…">
-                <select>
-                    <option>Trier par nom</option>
-                    <option>Trier par note (haut → bas)</option>
-                    <option>Trier par note (bas → haut)</option>
-                    <option>Trier par date de remise</option>
-                </select>
-            </div>
+            <h2>Remises : <?= $nbRemis ?> / <?= count($listeEtudiants) ?> étudiants</h2>
             <div class="resultats-table-wrap">
                 <table class="resultats-table">
                     <thead>
                         <tr>
                             <th>Étudiant</th>
+                            <th>Remise</th>
                             <th>Score</th>
                             <th>Note</th>
                             <th>Date de remise</th>
@@ -174,13 +204,16 @@ $questions = [];
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($etudiants)): ?>
+                        <?php if (empty($listeEtudiants)): ?>
                             <tr>
-                                <td colspan="5">Aucun étudiant n'a encore réussi ce quiz.</td>
+                                <td colspan="6">Aucun compte étudiant.</td>
                             </tr>
                         <?php endif; ?>
-                        <?php foreach ($etudiants as $etudiant): ?>
-                            <?php $note = (int) $etudiant['pourcentage']; ?>
+                        <?php foreach ($listeEtudiants as $etudiant): ?>
+                            <?php
+                            $remis = $etudiant['date_remise'] !== null;
+                            $note = (int) $etudiant['pourcentage'];
+                            ?>
                             <tr>
                                 <td>
                                     <div class="etudiant-cell">
@@ -190,16 +223,62 @@ $questions = [];
                                         <?= htmlspecialchars($etudiant['username']) ?>
                                     </div>
                                 </td>
-                                <td><?= (int) $etudiant['score'] ?> / <?= (int) $etudiant['total'] ?></td>
                                 <td>
-                                    <span class="score-pill <?= $note >= 80 ? 'bon' : 'moyen' ?>">
-                                        <?= $note ?> %
+                                    <span class="score-pill <?= $remis ? 'bon' : 'faible' ?>">
+                                        <?= $remis ? '✓ Remis' : '✗ Non remis' ?>
                                     </span>
                                 </td>
-                                <td><?= date('d/m/Y H:i', strtotime($etudiant['date_remise'])) ?></td>
+                                <td><?= $remis ? (int) $etudiant['score'] . ' / ' . (int) $etudiant['total'] : '—' ?></td>
+                                <td><?= $remis ? $note . ' %' : '—' ?></td>
+                                <td><?= $remis ? date('d/m/Y H:i', strtotime($etudiant['date_remise'])) : '—' ?></td>
                                 <td>
-                                    <a href="#" class="lien-detail">Voir le détail</a>
+                                    <?php if (empty($details[$etudiant['tentative_id'] ?? 0])): ?>
+                                        —
+                                    <?php else: ?>
+                                        <details>
+                                            <summary class="lien-detail">Voir le détail</summary>
+                                            <?php foreach ($details[$etudiant['tentative_id']] as $d): ?>
+                                                <p>
+                                                    <strong>Q<?= (int) $d['numero'] ?> = <?= (int) $d['est_correcte'] ?></strong>
+                                                    : <?= htmlspecialchars($d['enonce']) ?><br>
+                                                    Réponse : <?= htmlspecialchars($d['reponses_choisies'] ?: 'aucune') ?><br>
+                                                    Bonne réponse : <?= htmlspecialchars($d['bonnes_reponses']) ?>
+                                                </p>
+                                            <?php endforeach; ?>
+                                        </details>
+                                    <?php endif; ?>
                                 </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Étudiants ayant réussi -->
+        <section class="resultats-section">
+            <h2>Étudiants ayant réussi (note ≥ <?= $noteReussite ?> %) : <?= count($reussis) ?></h2>
+            <div class="resultats-table-wrap">
+                <table class="resultats-table">
+                    <thead>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Score</th>
+                            <th>Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($reussis)): ?>
+                            <tr>
+                                <td colspan="3">Aucun étudiant n'a encore réussi ce quiz.</td>
+                            </tr>
+                        <?php endif; ?>
+                        <?php foreach ($reussis as $etudiant): ?>
+                            <?php $note = (int) $etudiant['pourcentage']; ?>
+                            <tr>
+                                <td><?= htmlspecialchars($etudiant['username']) ?></td>
+                                <td><?= (int) $etudiant['score'] ?> / <?= (int) $etudiant['total'] ?></td>
+                                <td><span class="score-pill <?= $note >= 80 ? 'bon' : 'moyen' ?>"><?= $note ?> %</span></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

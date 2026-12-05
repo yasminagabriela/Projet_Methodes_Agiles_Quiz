@@ -132,8 +132,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
 
     try {
+        // La tentative et son détail sont enregistrés ensemble (transaction)
+        $pdo->beginTransaction();
         $stmt->execute([$_SESSION['user_id'], $quizId, $score, $total, $pourcentage]);
+        $tentativeId = $pdo->lastInsertId();
+
+        $stmtDetail = $pdo->prepare(
+            "INSERT INTO details_tentatives
+                (tentative_id, numero, enonce, reponses_choisies, bonnes_reponses, est_correcte)
+            VALUES (?, ?, ?, ?, ?, ?)"
+        );
+
+        foreach ($correction as $i => $c) {
+            // Transformer les identifiants des réponses en texte
+            $textes = array_column($c['reponses'], 'texte', 'id');
+            $enTexte = fn($ids) => implode(' | ', array_map(fn($id) => $textes[$id], $ids));
+
+            $stmtDetail->execute([
+                $tentativeId,
+                $i + 1,
+                $c['question'],
+                $enTexte($c['choisie']),
+                $enTexte($c['correcte']),
+                $c['est_correcte'] ? 1 : 0,
+            ]);
+        }
+
+        $pdo->commit();
     } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         // 23000 = doublon : le quiz a déjà été remis (ex. double envoi du formulaire)
         if ($e->getCode() === '23000') {
             header('Location: confirmationQuiz.php?id=' . $quizId);

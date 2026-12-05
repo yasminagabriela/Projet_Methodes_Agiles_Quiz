@@ -110,58 +110,58 @@ $progression = $circonference * $pourcentage / 100;
         </section>
 
         <?php if (!empty($correction)): ?>
-        <section class="quiz-correction">
-            <h2>Correction</h2>
+            <section class="quiz-correction">
+                <h2>Correction</h2>
 
-            <?php foreach ($correction as $index => $question): ?>
+                <?php foreach ($correction as $index => $question): ?>
 
-                <?php $estCorrecte = $question['est_correcte']; ?>
+                    <?php $estCorrecte = $question['est_correcte']; ?>
 
-                <article class="quiz-correction-card <?= $estCorrecte ? 'is-correct' : 'is-incorrect' ?>">
-                    <div class="quiz-correction-header">
-                        <span class="quiz-correction-number"><?= $index + 1 ?></span>
-                        <h3><?= htmlspecialchars($question['question']) ?></h3>
-                        <span class="quiz-verdict"><?= $estCorrecte ? 'Correct' : 'Incorrect' ?></span>
-                    </div>
-                    <div class="quiz-correction-choices">
+                    <article class="quiz-correction-card <?= $estCorrecte ? 'is-correct' : 'is-incorrect' ?>">
+                        <div class="quiz-correction-header">
+                            <span class="quiz-correction-number"><?= $index + 1 ?></span>
+                            <h3><?= htmlspecialchars($question['question']) ?></h3>
+                            <span class="quiz-verdict"><?= $estCorrecte ? 'Correct · 1 / 1' : 'Incorrect · 0 / 1' ?></span>
+                        </div>
+                        <div class="quiz-correction-choices">
 
-                        <?php foreach ($question['reponses'] as $choixIndex => $reponse): ?>
+                            <?php foreach ($question['reponses'] as $choixIndex => $reponse): ?>
 
-                            <?php
-                            $bonneReponse = in_array(
-                                (int) $reponse['id'],
-                                $question['correcte'],
-                                true
-                            );
+                                <?php
+                                $bonneReponse = in_array(
+                                    (int) $reponse['id'],
+                                    $question['correcte'],
+                                    true
+                                );
 
-                            $maReponse = in_array(
-                                (int) $reponse['id'],
-                                $question['choisie'],
-                                true
-                            );
+                                $maReponse = in_array(
+                                    (int) $reponse['id'],
+                                    $question['choisie'],
+                                    true
+                                );
 
-                            $classe = $bonneReponse
-                                ? 'correct-answer'
-                                : ($maReponse ? 'wrong-answer' : '');
-                            ?>
+                                $classe = $bonneReponse
+                                    ? 'correct-answer'
+                                    : ($maReponse ? 'wrong-answer' : '');
+                                ?>
 
-                            <div class="quiz-correction-choice <?= $classe ?>">
-                                <span class="quiz-correction-letter"><?= chr(65 + $choixIndex) ?></span>
-                                <span class="quiz-correction-text"><?= htmlspecialchars($reponse['texte']) ?></span>
+                                <div class="quiz-correction-choice <?= $classe ?>">
+                                    <span class="quiz-correction-letter"><?= chr(65 + $choixIndex) ?></span>
+                                    <span class="quiz-correction-text"><?= htmlspecialchars($reponse['texte']) ?></span>
 
-                                <?php if ($bonneReponse): ?>
-                                    <span class="quiz-answer-status">✓ <?= $maReponse ? 'Votre réponse' : 'Bonne réponse' ?></span>
-                                <?php elseif ($maReponse): ?>
-                                    <span class="quiz-answer-status">✕ Votre réponse</span>
-                                <?php endif; ?>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                </article>
+                                    <?php if ($bonneReponse): ?>
+                                        <span class="quiz-answer-status">✓ <?= $maReponse ? 'Votre réponse' : 'Bonne réponse' ?></span>
+                                    <?php elseif ($maReponse): ?>
+                                        <span class="quiz-answer-status">✕ Votre réponse</span>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </article>
 
-            <?php endforeach; ?>
+                <?php endforeach; ?>
 
-        </section>
+            </section>
         <?php endif; ?>
 
         <div class="quiz-confirmation-actions">
