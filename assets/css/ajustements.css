@@ -1,0 +1,65 @@
+/* ==========================================================
+   MODE SOMBRE — STYLES SPÉCIFIQUES
+   ========================================================== */
+
+body.dark-mode .new-answer-correct:has(input:checked) {
+    background: #203827;
+    color: #98d6a7;
+}
+
+.dark-mode .question-block .reponse-row:not(.correcte) {
+    background: transparent;
+    border-color: #554650;
+    color: #ffffff;
+}
+
+.dark-mode .question-block .reponse-row.correcte {
+    background-color: #203325;
+    border-color: #203325;
+    color: white;
+}
+
+.dark-mode .question-block .reponse-row.correcte .reponse-lettre {
+    background-color: #4d805a;
+    color: white;
+}
+
+.dark-mode .question-block .bonne-reponse {
+    color: #9bd3a6;
+}
+
+
+/* ==========================================================
+   RESPONSIVE — TABLETTE ET TÉLÉPHONE
+   ========================================================== */
+
+@media (max-width: 900px) {
+    .quiz-card {
+        flex-basis: calc((100% - 20px) / 2);
+    }
+}
+
+@media (max-width: 500px) {
+    .quiz-card {
+        flex-basis: 100%;
+    }
+}
+
+/* Boîte de confirmation (suppression) */
+.confirm-dialog {
+    border: none;
+    border-radius: 20px;
+    padding: 0;
+    /* le padding est sur le form : cliquer à côté = fermer */
+    width: min(420px, calc(100% - 40px));
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* Statut brouillon - rose Qivvi */
+.quiz-card .quiz-statut.brouillon {
+    background-color: #513640;
+    color: #f3bdcf;
+}
+

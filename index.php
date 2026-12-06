@@ -1,11 +1,14 @@
 <?php
+// Tableau de bord : le contenu change selon le rôle (enseignant ou étudiant)
+define('RACINE', ''); // chemin vers la racine du projet
 require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/config/db.php';
 require_login();
 
 $estEnseignant = ($_SESSION['role'] ?? '') === 'enseignant';
 $titreRole = $estEnseignant ? 'Professeur' : 'Étudiant(e)';
 
+// L'enseignant voit tous ses quiz, du plus récent au plus ancien
 if ($estEnseignant) {
     $stmt = $pdo->prepare("SELECT id, titre, description, statut FROM quiz WHERE user_id = ? ORDER BY id DESC");
     $stmt->execute([$_SESSION['user_id']]);
@@ -21,6 +24,7 @@ if ($estEnseignant) {
     $stmt->execute([$_SESSION['user_id']]);
 }
 $quizList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// Compteurs affichés dans les cartes de statistiques
 $nbBrouillons = 0;
 $nbPublies = 0;
 
@@ -42,8 +46,8 @@ if ($estEnseignant) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Qivvi</title>
-    <link rel="stylesheet" href="css/styles.css?v=11">
-    <link rel="icon" type="image/png" href="images/icon.png">
+    <link rel="stylesheet" href="<?= RACINE ?>assets/css/styles.css?v=13">
+    <link rel="icon" type="image/png" href="<?= RACINE ?>assets/images/icon.png">
 </head>
 
 <body>
@@ -62,7 +66,7 @@ if ($estEnseignant) {
                 <h1>Bonjour, <?= htmlspecialchars($_SESSION['username']); ?></h1>
                 <p>Créez vos quiz, publiez-les et suivez les résultats de vos étudiants.</p>
 
-                <form class="quiz-form" action="quiz.php" method="post">
+                <form class="quiz-form" action="pages/enseignant/quiz.php" method="post">
                     <input type="text" name="title" placeholder="Titre du nouveau quiz" maxlength="100" required>
                     <button type="submit">Créer un quiz</button>
                 </form>
@@ -94,7 +98,7 @@ if ($estEnseignant) {
             <?php else: ?>
                 <div class="quiz-list">
                     <?php foreach ($quizList as $q): ?>
-                        <a class="quiz-card" href="quiz.php?id=<?= (int) $q['id'] ?>">
+                        <a class="quiz-card" href="pages/enseignant/quiz.php?id=<?= (int) $q['id'] ?>">
                             <?php $estBrouillon = $q['statut'] === 'brouillon'; ?>
                             <span class="quiz-statut <?= $estBrouillon ? 'brouillon' : 'publie' ?>">
                                 <?= $estBrouillon ? 'Brouillon' : 'Publié' ?>
@@ -125,7 +129,7 @@ if ($estEnseignant) {
                 <div class="quiz-list">
                     <?php foreach ($quizList as $q): ?>
                         <?php $dejaRemis = $q['pourcentage'] !== null; ?>
-                        <a class="quiz-card" href="<?= $dejaRemis ? 'confirmationQuiz.php' : 'passerQuiz.php' ?>?id=<?= (int) $q['id'] ?>">
+                        <a class="quiz-card" href="<?= $dejaRemis ? 'pages/etudiant/confirmationQuiz.php' : 'pages/etudiant/passerQuiz.php' ?>?id=<?= (int) $q['id'] ?>">
                             <?php if ($dejaRemis): ?>
                                 <span class="quiz-statut publie">Remis · <?= (int) $q['pourcentage'] ?> %</span>
                             <?php endif; ?>
@@ -141,7 +145,7 @@ if ($estEnseignant) {
 
     <!-- Footer -->
     <?php include __DIR__ . '/includes/footer.php'; ?>
-    <script src="js/script.js"></script>
+    <script type="module" src="<?= RACINE ?>assets/js/main.js"></script>
 </body>
 
 </html>

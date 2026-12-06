@@ -1,0 +1,65 @@
+/* ==========================================================
+   PIED DE PAGE
+   ========================================================== */
+
+.footer {
+    background-color: var(--surface-muted);
+    color: var(--text-muted);
+    padding: 50px 50px 25px;
+}
+
+.footer-container {
+    display: flex;
+    justify-content: flex-start;
+    gap: 100px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.footer-brand {
+    margin-right: 300px;
+}
+
+.footer-brand img {
+    width: 150px;
+    height: auto;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.footer-column p {
+    margin: 0;
+}
+
+.footer-column h4 {
+    color: var(--accent-soft);
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0 0 10px;
+}
+
+.footer-column a,
+.footer-column p {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.footer-column a:hover {
+    color: var(--focus);
+}
+
+.footer-bottom {
+    max-width: 1400px;
+    margin: 45px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+
