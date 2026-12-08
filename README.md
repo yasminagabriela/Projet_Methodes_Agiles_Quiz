@@ -26,10 +26,10 @@ Pour y accéder, cliquer ici : https://qivvi.freehosting.dev
 ## Captures d'écran
 
 ### Page de connexion
-<img src="images/login-page.png" alt="Page de connexion Qivvi" width="700">
+<img src="assets/images/login-page.png" alt="Page de connexion Qivvi" width="700">
 
 ### Tableau de bord enseignant
-<img src="images/dashboard-page.png" alt="Tableau de bord enseignant Qivvi" width="700">
+<img src="assets/images/dashboard-page.png" alt="Page de dashboard Qivvi" width="700">
 
 ## Fonctionnalités
 
